@@ -183,6 +183,11 @@ canvas{display:block;width:100%;height:clamp(300px,calc(100vh - var(--topH,64px)
 .ctl .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px;font-weight:600}
 .ctl .val{font:600 15px var(--f-num);color:var(--accent);font-variant-numeric:tabular-nums;white-space:nowrap}
 .ctl input[type=range]{width:100%;margin:8px 0 0;accent-color:var(--accent);height:20px}
+.ex{display:inline-block;background:#ffe600;color:#1a1a1a;font-weight:800;font-size:12px;line-height:1.35;padding:2px 7px;border-radius:5px;margin-top:5px}
+.ctl .ex{display:block;width:fit-content;max-width:100%}
+.tug .ex{display:block;width:fit-content;max-width:100%;margin-top:6px}
+body.noex .ex{display:none!important}
+@media (max-width:860px){.tug .ex{display:none!important}}
 .hint,.ctl .hint{font-size:12.5px;color:var(--faint);margin-top:4px;line-height:1.45}
 .seg{display:flex;gap:2px;padding:3px;background:var(--sunk);border:1px solid var(--line);border-radius:9px;margin-top:8px;flex-wrap:wrap}
 .seg button{flex:1;border:0;background:transparent;border-radius:7px;padding:6px 6px;font-size:13px;font-weight:600;color:var(--muted);white-space:nowrap}
@@ -283,25 +288,31 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], macros: { sen: '\\operat
       <div class="pb tug-wrap">
         <div>
           <div class="rowt">Ao longo da rampa <span>\(\sum F_x = m\,a\)</span><em class="limtxt" id="limTxt"></em></div>
+          <span class="ex">(ΣFx: soma das forças na direção da rampa; o que sobra é massa × aceleração)</span>
           <div class="row">
             <div class="half left"><div class="bar" id="tugDown"></div></div>
             <div class="half right"><div class="ghost" id="tugGhost" hidden></div><div class="bar" id="tugUp"></div><div class="limit" id="tugLim"><span id="tugLimTxt"></span></div></div>
             <div class="mid"></div>
           </div>
           <div class="lbls"><span>◀ <b style="color:var(--cP)">Puxa rampa abaixo</b></span><span id="upLbl"><b style="color:var(--cF)">Atrito empurra rampa acima</b> ▶</span></div>
+          <span class="ex" id="exX"></span>
           <div class="row res"><div class="half left"><div class="bar" id="resDown"></div></div><div class="half right"><div class="bar" id="resUp"></div></div><div class="mid"></div></div>
           <div class="restxt" id="resTxt"></div>
+          <span class="ex">(barra de baixo = resultante m·a: o que sobra da disputa; o corpo acelera para o lado dela)</span>
         </div>
         <div>
           <div class="rowt">Perpendicular à rampa <span>\(\sum F_y = 0\)</span></div>
+          <span class="ex">(ΣFy = 0: o corpo não afunda nem sai voando da rampa, então as duas barras empatam)</span>
           <div class="row thin">
             <div class="half left"><div class="bar" id="perpDown"></div></div>
             <div class="half right"><div class="bar" id="perpUp"></div></div>
             <div class="mid"></div>
           </div>
           <div class="lbls"><span>◀ <b style="color:var(--cP)">Aperta contra a rampa</b></span><span id="perpLbl"><b style="color:var(--cN)">Chão empurra para fora</b> (normal) ▶</span></div>
+          <span class="ex" id="exY"></span>
           <div class="axle" id="axle" hidden>
             <div class="rowt">Peso em cada par de rodas</div>
+            <span class="ex" id="exAx"></span>
             <div class="bar2" id="axBar"></div>
             <div class="small" id="axTxt" hidden></div>
           </div>
@@ -319,6 +330,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], macros: { sen: '\\operat
       <div class="ph"><h2>Legenda das setas</h2></div>
       <div class="pb">
         <div class="legend" id="legend"></div>
+        <div class="chk"><label><input type="checkbox" id="shEx" checked> <span class="ex" style="margin:0">(o que é cada coisa)</span> nos comandos e barras</label></div>
         <div class="chk" id="profChk" hidden>
           <label><input type="checkbox" id="shVal" checked> Valores nas setas</label>
           <label><input type="checkbox" id="shComp" checked> Decompor o peso (\(P\sen\theta\) e \(P\cos\theta\))</label>
@@ -449,6 +461,11 @@ function setTab(t, reset=true){
   $('eqcard').hidden = t !== 'prof' && t !== 'bonde';
   $('profChk').hidden = t !== 'prof';
   $('axle').hidden = t === 'bloco';
+    $('exX').innerHTML = (t === 'bonde' ? '(vermelho = P·senθ, a parte do peso que puxa cabo abaixo · azul = T, a tração do cabo puxando para cima)'
+    : t === 'bloco' ? '(vermelho = P·senθ, a parte do peso que puxa rampa abaixo · laranja = F_at, o atrito segurando · linha = limite do atrito μs·N)'
+    : '(vermelho = P·senθ, a parte do peso que puxa rampa abaixo · laranja = F_at, o atrito do chão no pneu · linha = limite do atrito μs·N: passou dela, patina)').replace('F_at','F<sub>at</sub>').replace('μs','μ<sub>s</sub>');
+  $('exY').textContent = `(vermelho = P·cosθ, a parte do peso que aperta contra ${t === 'bonde' ? 'o cabo' : 'a rampa'} · verde = N, a força normal ${t === 'bonde' ? 'do cabo nas rodas' : 'do chão'})`;
+  $('exAx').textContent = t === 'bonde' ? '(como a força normal se divide entre a roda de baixo e a de cima do carrinho)' : '(como a força normal se divide entre as rodas de trás, A, e as da frente, B)';
   renderLegend(); typeset($('legend'));
   if (reset){ expOn = null; renderExps(); buildControls(); fullReset(); }
 }
@@ -494,6 +511,35 @@ const swatch = c => `<span class="swc" style="background:${c}"></span>`;
 const SURF_COL = { seco:'#30353c', molhado:'#2f5f8f', terra:'#8a6a43', gelo:'#bfe7f5', liso:'#7cc8e8', madeira:'#a0703c', borracha:'#2b2f35' };
 
 // ---------------- ajustes ----------------
+// O que é cada comando (faixa amarela entre parênteses embaixo do nome)
+const CTL_EX = {
+  'Inclinação da rampa':'(θ: ângulo da rampa com o chão; mais inclinada = mais peso puxando para baixo, P·senθ)',
+  'Inclinação do cabo':'(θ: ângulo do cabo com o chão; mais inclinado = mais peso puxando para baixo, P·senθ)',
+  'Superfície':'(material que encosta na rampa: define o coeficiente de atrito μ)',
+  'Massa do bloco':'(m: quantidade de matéria; o peso é P = m·g)',
+  'O cabo de tração':'(o que o cabo do motor faz: puxa, segura parado ou arrebenta)',
+  'Força no cabo de tração':'(T: tração, a força com que o cabo puxa o bondinho para cima)',
+  'Passageiros':'(mais pessoas = mais massa m e mais peso P)',
+  'O motorista':'(o que o motorista faz: acelera, solta em ponto morto ou puxa o freio de mão)',
+  'Acelerador (força nas rodas)':'(F: força do motor que o chão devolve no pneu, empurrando o carro para frente)',
+  'Força motriz nas rodas':'(F: força do motor que o chão devolve no pneu, empurrando o carro para frente)',
+  'Aceleração desejada a':'(a: quanto a velocidade muda a cada segundo; o app calcula a força necessária)',
+  'Tração (rodas que puxam)':'(quais rodas o motor gira: traseira, dianteira ou as 4)',
+  'Tração':'(quais rodas o motor gira: traseira A, dianteira B ou as 4)',
+  'Freio trava as rodas':'(quais rodas ficam travadas, arrastando no chão)',
+  'Piso':'(tipo de chão: define o coeficiente de atrito μ)',
+  'Carga extra de 600 kg':'(peso a mais no carro e onde ele fica: muda quanto peso vai em cada roda)',
+  'μ estático (segura)':'(μ<sub>s</sub>: coeficiente de atrito parado; o atrito máximo antes de escorregar é μ<sub>s</sub>·N)',
+  'μ cinético (escorregando)':'(μ<sub>k</sub>: coeficiente de atrito já escorregando; o atrito vale μ<sub>k</sub>·N)',
+  'Massa do carro m':'(m: massa do carro; o peso é P = m·g)',
+  'Carga extra':'(massa a mais colocada no carro)',
+  'Posição da carga (0 = eixo traseiro, 1 = dianteiro)':'(onde a carga fica, entre o eixo de trás e o da frente)',
+  'Altura da carga':'(altura da carga acima da rampa; mais alto = mais fácil empinar)',
+  'Entre-eixos L':'(L: distância entre o eixo traseiro A e o dianteiro B; aumentar = carro mais comprido, o peso se divide diferente entre as rodas)',
+  'Centro de gravidade do carro: distância até o eixo traseiro (b)':'(b: distância do centro de gravidade até o eixo traseiro A)',
+  'Altura do centro de gravidade do carro (h)':'(h: altura do centro de gravidade acima da rampa)',
+};
+const exHtml = lab => CTL_EX[lab] ? `<span class="ex">${CTL_EX[lab]}</span>` : '';
 function head(ic, tone, lab, forId){
   const t = `<span class="hi" style="color:${tone}">${ic}</span>`;
   return forId ? `<label for="${forId}">${t}${lab}</label>` : `<span class="hl">${t}${lab}</span>`;
@@ -501,7 +547,7 @@ function head(ic, tone, lab, forId){
 function slider(box, key, lab, mn, mx, st, fmt, hint, ic='mu', tone='var(--accent)'){
   const d = document.createElement('div'); d.className = 'ctl';
   const id = 'c_'+key;
-  d.innerHTML = `<div class="top">${head(svg(ic), tone, lab, id)}<span class="val" style="color:${tone}"></span></div><input id="${id}" type="range" min="${mn}" max="${mx}" step="${st}" style="accent-color:${tone}">${hint?`<div class="hint">${hint}</div>`:''}`;
+  d.innerHTML = `<div class="top">${head(svg(ic), tone, lab, id)}<span class="val" style="color:${tone}"></span></div>${exHtml(lab)}<input id="${id}" type="range" min="${mn}" max="${mx}" step="${st}" style="accent-color:${tone}">${hint?`<div class="hint">${hint}</div>`:''}`;
   const r = d.querySelector('input'), val = d.querySelector('.val');
   r.value = P[key]; val.textContent = fmt(P[key]);
   r.oninput = () => { P[key] = +r.value; val.textContent = fmt(P[key]); };
@@ -510,7 +556,7 @@ function slider(box, key, lab, mn, mx, st, fmt, hint, ic='mu', tone='var(--accen
 // opts: [valor, rótulo, ícone (html), cor]
 function buttons(box, lab, opts, cur, onpick, ic='surf', tone='var(--muted)'){
   const d = document.createElement('div'); d.className = 'ctl';
-  d.innerHTML = `<div class="top">${head(svg(ic), tone, lab)}</div><div class="seg seg-ico">${opts.map(([v,t,i,c]) =>
+  d.innerHTML = `<div class="top">${head(svg(ic), tone, lab)}</div>${exHtml(lab)}<div class="seg seg-ico">${opts.map(([v,t,i,c]) =>
     `<button data-v="${v}" class="${String(cur)===String(v)?'on':''}" style="--tone:${c||'var(--accent)'}"><span class="i">${i||''}</span><span class="tx">${t}</span></button>`).join('')}</div>`;
   d.querySelectorAll('button').forEach(b => b.onclick = () => { onpick(b.dataset.v); buildControls(); restFromHere(); });
   box.appendChild(d);
@@ -581,6 +627,7 @@ function renderLegend(){
 }
 
 const sh = {val:true, comp:true, ma:true, dim:false, mom:false};
+$('shEx').onchange = e => document.body.classList.toggle('noex', !e.target.checked);
 [['shVal','val'],['shComp','comp'],['shMa','ma'],['shDim','dim'],['shMom','mom']].forEach(([id,k]) => $(id).onchange = e => sh[k] = e.target.checked);
 
 // ---------------- física ----------------
@@ -923,7 +970,9 @@ function draw(){
 
   const L = P.L, r = P.r, B = BLOCK;
   const small = Wc < 600;   // celular: objeto menor para sobrar espaço às colunas de rótulos
-  const k = R.block ? Math.min(Wc*(small ? 0.18 : 0.17)/B, Hc*0.24/B) : Math.min(Wc*(small ? 0.36 : 0.38)/(1.52*L), Hc*0.42/(r*3.6 + 0.6));
+  // zoom preso no entre-eixos de 3 m: mexer no L deixa o carro de fato mais comprido ou mais curto (antes o zoom compensava e o carro parecia achatar)
+  const Lz = 3 + Math.max(0, L - 3)*0.5;
+  const k = R.block ? Math.min(Wc*(small ? 0.18 : 0.17)/B, Hc*0.24/B) : Math.min(Wc*(small ? 0.36 : 0.38)/(1.52*Lz), Hc*0.42/(r*3.6 + 0.6));
   const ref = R.block ? sim.s + B/2 : sim.s + L/2;
   if (!CAM.init){ CAM.s = ref; CAM.init = true; }
   CAM.s = ref;   // objeto fixo na tela: a velocidade aparece no cenário passando

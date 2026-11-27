@@ -11,7 +11,7 @@
 <style>
 /* Layout: app de laboratório — barra superior com seletor de cenário; à esquerda os experimentos,
    no centro o palco (desenho + balanço de forças), à direita o inspetor de parâmetros. */
-:root{
+:root{--exbg:#eef1fb;--exfg:#3d4a7a;--exbd:#d3d9f0;
   --bg:#eef1f5; --panel:#ffffff; --soft:#f3f5f8; --sunk:#e6eaf0; --line:#dce2ea; --line2:#c9d1dc;
   --text:#121a24; --muted:#5d6a7a; --faint:#8a96a6; --accent:#1f4fd8; --accent-soft:#e7eefc; --onacc:#ffffff;
   --sky1:#dfe9f6; --sky2:#f6f9fd; --ramp:#d3c3a6; --ramp2:#b4a07e; --road:#5b6573;
@@ -23,7 +23,7 @@
   --f-math:"Cambria Math",Cambria,"Times New Roman",serif;
   --r:12px; --shadow:0 1px 2px rgba(16,24,40,.06),0 4px 14px rgba(16,24,40,.06);
 }
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--exbg:#1d2433;--exfg:#aebbe0;--exbd:#2e3850;
   --bg:#0c1016; --panel:#141a22; --soft:#19212b; --sunk:#0f141b; --line:#242e3b; --line2:#334052;
   --text:#e7edf4; --muted:#9aa8b8; --faint:#6b7889; --accent:#6c9cff; --accent-soft:#18243b; --onacc:#0c1016;
   --sky1:#132034; --sky2:#0d131b; --ramp:#4d4030; --ramp2:#3a3024; --road:#9aa6b4;
@@ -31,7 +31,7 @@
   --cP:#ff6b81; --cN:#34d399; --cF:#fbbf24; --cMa:#c4a1ff; --cM:#22d3ee; --cDim:#c3cddb; --cT:#38bdf8;
   --ok:#34d399; --warn:#fbbf24; --bad:#f87171; --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 18px rgba(0,0,0,.25); color-scheme:dark;
 }}
-:root[data-theme="dark"]{
+:root[data-theme="dark"]{--exbg:#1d2433;--exfg:#aebbe0;--exbd:#2e3850;
   --bg:#0c1016; --panel:#141a22; --soft:#19212b; --sunk:#0f141b; --line:#242e3b; --line2:#334052;
   --text:#e7edf4; --muted:#9aa8b8; --faint:#6b7889; --accent:#6c9cff; --accent-soft:#18243b; --onacc:#0c1016;
   --sky1:#132034; --sky2:#0d131b; --ramp:#4d4030; --ramp2:#3a3024; --road:#9aa6b4;
@@ -183,7 +183,7 @@ canvas{display:block;width:100%;height:clamp(300px,calc(100vh - var(--topH,64px)
 .ctl .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px;font-weight:600}
 .ctl .val{font:600 15px var(--f-num);color:var(--accent);font-variant-numeric:tabular-nums;white-space:nowrap}
 .ctl input[type=range]{width:100%;margin:8px 0 0;accent-color:var(--accent);height:20px}
-.ex{display:inline-block;background:#ffe600;color:#1a1a1a;font-weight:800;font-size:12px;line-height:1.35;padding:2px 7px;border-radius:5px;margin-top:5px}
+.ex{display:inline-block;background:var(--exbg);color:var(--exfg);border:1px solid var(--exbd);font-weight:600;font-size:12px;line-height:1.35;padding:2px 7px;border-radius:5px;margin-top:5px}
 .ctl .ex{display:block;width:fit-content;max-width:100%}
 .tug .ex{display:block;width:fit-content;max-width:100%;margin-top:6px}
 body.noex .ex{display:none!important}
